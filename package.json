@@ -1,0 +1,14 @@
+{
+  "name": "comprar-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comprar! APP: PWA de lista de la compra familiar compartida en tiempo real (Vercel + Supabase)",
+  "scripts": {
+    "start": "node server.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node test/cat-test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

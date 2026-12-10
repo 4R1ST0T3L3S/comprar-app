@@ -1,0 +1,543 @@
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #6b6b6b;
+  --line: #ececec;
+  --sheet: #ffffff;
+  --field: #f3f3f4;
+  --mercadona: #009342;
+  --lidl: #0050aa;
+  --consum: #f28c00;
+  --dia: #e30613;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --fg: #f2f2f2;
+    --muted: #9a9a9a;
+    --line: #242424;
+    --sheet: #1b1b1b;
+    --field: #252527;
+  }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+
+html {
+  background: var(--bg);
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 18px) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  background: var(--bg);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+
+.count { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Store filter: current store's mark + chevron, opens a small menu under it. */
+.filter-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px 0 8px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.filter-btn.on { border-color: var(--fg); }
+.filter-btn .chev { width: 14px; height: 14px; color: var(--muted); }
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 12px;
+  display: grid;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / 0.18);
+  animation: drop 0.14s ease-out;
+}
+
+@keyframes drop { from { transform: translateY(-6px); opacity: 0; } }
+
+.filter-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 16px;
+  text-align: left;
+}
+
+.filter-menu button:active { background: var(--field); }
+.filter-menu [aria-checked="true"] { font-weight: 600; }
+.filter-menu [aria-checked="true"]::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Calm grey, not red: without coverage the list still works from the phone's copy. */
+#offline {
+  margin: 0 16px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--fg);
+  font-size: 14px;
+}
+
+main { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+
+#list { list-style: none; margin: 0; padding: 0; }
+
+.section {
+  padding: 22px 16px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section:first-child { padding-top: 4px; }
+
+.item button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  touch-action: manipulation;
+  -webkit-touch-callout: none; /* holding opens our menu, not the iPhone one */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.item button > * { transition: opacity 0.2s; }
+
+.check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Quantity sits right before the name, in a solid badge, so it is hard to miss. */
+.qty {
+  flex: none;
+  min-width: 32px; /* fits 2 digits, so names line up */
+  height: 26px;
+  padding: 0 6px;
+  margin-right: -2px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A single unit stays quiet so larger quantities stand out; the badge keeps names aligned. */
+.qty.one { background: var(--field); color: var(--muted); }
+
+.logo { flex: none; width: 28px; height: 28px; }
+
+.done .name, .ticking .name { text-decoration: line-through; }
+.done button > *, .ticking button > * { opacity: 0.45; }
+.done .check, .ticking .check {
+  background: var(--fg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+  border-color: var(--fg);
+}
+
+.ticking .check { opacity: 1; animation: pop 0.22s ease-out; }
+
+@keyframes pop { 50% { transform: scale(1.3); } }
+
+.muted { color: var(--muted); text-align: center; }
+.small { font-size: 13px; }
+#empty { margin-top: 30vh; }
+
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, var(--bg) 35%);
+  display: flex;
+  justify-content: center;
+}
+
+.primary {
+  width: 100%;
+  max-width: 528px;
+  height: 54px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Bottom sheet */
+dialog {
+  position: fixed;
+  inset: var(--vvt, 0px) 0 auto 0;
+  width: 100%;
+  max-width: none;
+  height: var(--vvh, 100dvh);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fg);
+}
+
+dialog:focus { outline: none; }
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.sheet-box, .ask-body {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - env(safe-area-inset-top) - 6px);
+  border-radius: 20px 20px 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--sheet);
+}
+
+#ask[open] .ask-body, #sheet.editing[open] .sheet-box { animation: up 0.18s ease-out; }
+#sheet[open] .sheet-box { animation: fade 0.12s ease-out; }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 4px;
+  background: var(--sheet);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sheet-grab {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--muted) 38%, transparent);
+}
+
+.sheet-title { margin: 0; font-size: 18px; font-weight: 700; }
+
+.sheet-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--muted);
+}
+
+#form {
+  display: grid;
+  gap: 16px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 16px);
+}
+
+.name-wrap { display: grid; gap: 10px; min-width: 0; }
+
+/* Products used before, as chips under the name. */
+.suggest {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.suggest::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--field);
+  font-size: 15px;
+}
+
+.chip .logo { width: 22px; height: 22px; margin-right: -7px; }
+
+#category {
+  flex: 1;
+  min-width: 0;
+  max-width: calc(100% - 88px);
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+#name {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: 18px;
+  outline: none;
+}
+
+#name:focus { border-color: var(--fg); }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.label { color: var(--muted); font-size: 14px; }
+
+.stepper { display: flex; align-items: center; gap: 4px; }
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.stepper output { min-width: 36px; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
+
+.stores { border: 0; margin: 0; padding: 0; min-width: 0; }
+.stores legend { padding: 0; margin-bottom: 10px; }
+
+.store-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+.store { --c: var(--fg); position: relative; cursor: pointer; min-width: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.store.mercadona { --c: var(--mercadona); }
+.store.lidl { --c: var(--lidl); }
+.store.consum { --c: var(--consum); }
+.store.dia { --c: var(--dia); }
+.store input { position: absolute; opacity: 0; pointer-events: none; }
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 2px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: var(--field);
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.store:active .tile { transform: scale(0.96); }
+
+.mark { display: block; width: 38px; height: 38px; color: var(--fg); }
+
+.tile .name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+
+.store input:checked + .tile {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--field));
+}
+
+.store.any input:checked + .tile { background: color-mix(in srgb, var(--fg) 6%, var(--field)); }
+.store input:checked + .tile .name { color: var(--fg); font-weight: 600; }
+.store input:focus-visible + .tile { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Choice menu (long press, duplicates) */
+.ask-body {
+  display: grid;
+  gap: 8px;
+  padding: 16px 12px calc(env(safe-area-inset-bottom) + 12px);
+}
+
+.ask-title { margin: 4px 8px; font-size: 16px; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.ask-text { margin: -4px 8px 6px; color: var(--muted); font-size: 14px; text-align: center; }
+.ask-options { display: grid; gap: 8px; }
+
+.ask button {
+  height: 54px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--field);
+  font-size: 17px;
+}
+
+.ask .danger { color: #e5383b; }
+.ask .ask-cancel { margin-top: 6px; font-weight: 600; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 84px);
+  transform: translate(-50%, 10px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 10;
+}
+
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast { width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+#toast.actionable { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+#toast button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Keyboard open: no home-indicator gap needed above the keyboard. */
+:root.kb #form, :root.kb .ask-body { padding-bottom: 12px; }
+
+/* Short space above keyboard (iPhone SE, standard phones with keyboard up): compact everything to fit without scrolling. */
+:root.compact .sheet-head { padding: 10px 14px 2px; }
+:root.compact .sheet-title { font-size: 16px; }
+:root.compact .sheet-close { width: 28px; height: 28px; }
+:root.compact #form { gap: 10px; padding: 6px 14px 10px; }
+:root.compact .name-wrap { gap: 8px; }
+:root.compact #name { height: 44px; font-size: 16px; }
+:root.compact .suggest { margin: 0 -14px; padding: 0 14px; }
+:root.compact .chip { height: 34px; padding: 0 12px; font-size: 14px; }
+:root.compact .stepper button { width: 38px; height: 38px; font-size: 20px; }
+:root.compact .stores legend { margin-bottom: 6px; font-size: 13px; }
+:root.compact .tile { gap: 4px; padding: 7px 2px 6px; border-radius: 12px; }
+:root.compact .mark { width: 28px; height: 28px; }
+:root.compact .tile .name { font-size: 10.5px; }
+:root.compact #category { height: 38px; font-size: 16px; }
+:root.compact #sheet .primary { height: 46px; }
+
+@media (max-width: 380px) {
+  .sheet-head { padding-left: 12px; padding-right: 12px; }
+  #form { padding-left: 12px; padding-right: 12px; }
+  .suggest, :root.compact .suggest { margin: 0 -12px; padding: 0 12px; }
+  .store-grid { gap: 4px; }
+  .tile { padding-left: 1px; padding-right: 1px; }
+  .tile .name { font-size: 10.5px; }
+}
+
+/* With a sheet open the toast sits at the top of the visual viewport, clear of the sheet and the keyboard. */
+dialog #toast { top: calc(var(--vvt, 0px) + env(safe-area-inset-top) + 12px); bottom: auto; }

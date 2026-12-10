@@ -1,0 +1,12 @@
+data.json
+data.json.tmp
+test/
+.claude/
+node_modules/
+.concord/
+claves/
+.env*
+.vercel/
+scripts/
+supabase/
+docs/

@@ -1,0 +1,12 @@
+node_modules/
+data.json
+data.json.tmp
+test/test-data.json
+test/preview-test.json
+.claude/jobs/
+.vercel/
+.concord/
+claves/
+
+.vercel
+.env*
